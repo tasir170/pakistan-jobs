@@ -1,7 +1,7 @@
 name: Daily jobs update 7 AM PKT
 on:
   schedule:
-    - cron: "0 2 * * *"   # 02:00 UTC = 07:00 Asia/Karachi
+    - cron: "7 2 * * *"   # 02:07 UTC = 07:07 Asia/Karachi (off top-of-hour, GitHub drops/delays :00)
   workflow_dispatch:
 permissions:
   contents: write
