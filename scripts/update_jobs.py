@@ -20,11 +20,25 @@ MONTHS = {m:i+1 for i,m in enumerate(
  ["january","february","march","april","may","june","july","august",
   "september","october","november","december"])}
 def parse_date(text, today):
-    m = re.search(r"(\d{1,2})\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s+(20\d{2})", text.lower())
-    if not m: return None
-    try: d = datetime.date(int(m.group(3)), MONTHS[m.group(2)], int(m.group(1)))
-    except ValueError: return None
-    return d if d >= today else None
+    t = text.lower()
+    m = re.search(r"(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\s*,?\s+(20\d{2})", t)
+    if m:
+        mon = [k for k in MONTHS if k.startswith(m.group(2)[:3])][0]
+        try: d = datetime.date(int(m.group(3)), MONTHS[mon], int(m.group(1)))
+        except ValueError: return None
+        return d if d >= today else None
+    m = re.search(r"(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})", t)
+    if m:
+        mon = [k for k in MONTHS if k.startswith(m.group(1)[:3])][0]
+        try: d = datetime.date(int(m.group(3)), MONTHS[mon], int(m.group(2)))
+        except ValueError: return None
+        return d if d >= today else None
+    m = re.search(r"\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2})\b", t)
+    if m:
+        try: d = datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        except ValueError: return None
+        return d if d >= today else None
+    return None
 def search(q):
     url = "https://html.duckduckgo.com/html/?q=" + urllib.parse.quote(q)
     req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
