@@ -1,7 +1,9 @@
-name: Daily jobs update 7 AM PKT
+name: Backup jobs update (manual only)
+# Daily refresh owner is the Muse Space (pakistan-jobs) 7:00 AM PKT refresh
+# plus the 7:10 AM PKT sync cron that pushes fresh data.json here.
+# This workflow is manual-backup only so the old DuckDuckGo script cannot
+# overwrite fresh Space data with stale listings (fix approved 2026-12-30).
 on:
-  schedule:
-    - cron: "7 2 * * *"   # 02:07 UTC = 07:07 Asia/Karachi (off top-of-hour, GitHub drops/delays :00)
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,5 +19,5 @@ jobs:
           git config user.name "pakistan-jobs-bot"
           git config user.email "actions@github.com"
           git add data.json
-          git diff --cached --quiet || git commit -m "Daily jobs update $(date -u +%F)"
+          git diff --cached --quiet || git commit -m "Backup jobs update $(date -u +%F)"
           git push
